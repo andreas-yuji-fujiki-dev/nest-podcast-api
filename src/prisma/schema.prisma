@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Episode {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+
+  file File?
+
+  topic_id     Int?
+  topic        Topic?        @relation(fields: [topic_id], references: [id])
+  episodeViews EpisodeView[]
+}
+
+model EpisodeView {
+  id         Int      @id @default(autoincrement())
+  created_at DateTime
+  episode_id Int
+  episode    Episode  @relation(fields: [episode_id], references: [id])
+}
+
+model File {
+  id Int @id @default(autoincrement())
+
+  file_name      String
+  file_extension String
+  file_path      String?
+
+  episode_id Int?     @unique
+  episode    Episode? @relation(fields: [episode_id], references: [id])
+}
+
+model Topic {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+
+  episodes Episode[]
+}
